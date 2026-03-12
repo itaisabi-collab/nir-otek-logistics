@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ניר עותק - אתגרים לוגיסטיים 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2C5F2D;
+      --accent: #97BC62;
+      --background: #0a1a0a;
+      --text: #E8F5E9;
+      --highlight: #FFC107;
+    }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--background);
+      color: var(--text);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 40px 120px 40px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 5vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    h3 {
+      font-size: clamp(1.2rem, 3vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    p {
+      font-size: clamp(1rem, 2.5vw, 1.8rem);
+      line-height: 1.6;
+      max-width: 900px;
+      margin: 0 auto 1.5rem;
+      text-align: center;
+      font-weight: 300;
+    }
+
+    .subtitle {
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      color: var(--accent);
+      margin-bottom: 2rem;
+      font-weight: 400;
+    }
+
+    .highlight {
+      color: var(--highlight);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      width: 100%;
+      max-width: 1200px;
+      margin: 2rem auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2rem;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+
+    .card h3 {
+      margin-bottom: 1rem;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+    }
+
+    .card p {
+      font-size: clamp(0.9rem, 2vw, 1.3rem);
+      margin: 0;
+    }
+
+    .stat {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      color: var(--highlight);
+      margin: 1rem 0;
+      line-height: 1;
+    }
+
+    ul {
+      list-style: none;
+      max-width: 800px;
+      margin: 2rem auto;
+      text-align: right;
+    }
+
+    li {
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      padding: 1rem 2rem;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      border-right: 4px solid var(--accent);
+      font-weight: 300;
+    }
+
+    .emoji {
+      font-size: clamp(3rem, 8vw, 6rem);
+      margin-bottom: 1rem;
+    }
+
+    .nav-dots {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 1000;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.3);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(35px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+    }
+
+    .active .reveal {
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .active .reveal:nth-child(1) { animation-delay: 0.1s; }
+    .active .reveal:nth-child(2) { animation-delay: 0.2s; }
+    .active .reveal:nth-child(3) { animation-delay: 0.3s; }
+    .active .reveal:nth-child(4) { animation-delay: 0.4s; }
+    .active .reveal:nth-child(5) { animation-delay: 0.5s; }
+    .active .reveal:nth-child(6) { animation-delay: 0.6s; }
+
+    @media (max-width: 768px) {
+      .slide {
+        padding: 60px 20px 100px 20px;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      li {
+        padding: 0.8rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- Slide 1: Title -->
+    <div class="slide active">
+      <div class="emoji reveal">📦</div>
+      <h1 class="reveal">ניר עותק</h1>
+      <p class="subtitle reveal">אתגרים לוגיסטיים 2026</p>
+      <p class="reveal">מצגת לוגיסטית למנהלים</p>
+    </div>
+
+    <!-- Slide 2: About -->
+    <div class="slide">
+      <h2 class="reveal">מי אנחנו?</h2>
+      <div class="card reveal">
+        <h3>ניר עותק</h3>
+        <p>מפעל לציפוי נייר וטכנולוגיות ייצור</p>
+      </div>
+      <div class="grid reveal">
+        <div class="card">
+          <h3>📍 מיקום</h3>
+          <p>קיבוץ ניר דוד<br>עמק המעיינות</p>
+        </div>
+        <div class="card">
+          <h3>🌍 יצוא</h3>
+          <p>חוזה $3.5M<br>לדרום אפריקה</p>
+        </div>
+        <div class="card">
+          <h3>🏭 סוג</h3>
+          <p>אגודה חקלאית<br>שיתופית</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: The Challenge -->
+    <div class="slide">
+      <div class="emoji reveal">⚠️</div>
+      <h2 class="reveal">האתגר הלוגיסטי</h2>
+      <p class="reveal">תעשיית הנייר מתמודדת עם שינויים דרמטיים בעלויות התובלה והלוגיסטיקה</p>
+      <div class="stat reveal">+3.5%</div>
+      <p class="reveal">עליה בעלויות תובלה ב-2025</p>
+    </div>
+
+    <!-- Slide 4: Transportation Costs -->
+    <div class="slide">
+      <h2 class="reveal">עלויות תובלה - הניתוח</h2>
+      <ul>
+        <li class="reveal">🚛 <span class="highlight">מחסור בנהגים</span> - פער כישורים והזדקנות כוח אדם</li>
+        <li class="reveal">⛽ <span class="highlight">תנודות אנרגיה</span> - עליית מחירי דלק ב-15-20%</li>
+        <li class="reveal">⏱️ <span class="highlight">לחץ זמנים</span> - לקוחות דורשים אספקה מהירה יותר</li>
+        <li class="reveal">💧 <span class="highlight">ניהול מלאי</span> - נייר רגיש ללחות וטמפרטורה</li>
+        <li class="reveal">📊 <span class="highlight">אופטימיזציה</span> - צורך בטכנולוגיות ניהול מתקדמות</li>
+      </ul>
+    </div>
+
+    <!-- Slide 5: 5 Critical Costs -->
+    <div class="slide">
+      <h2 class="reveal">5 עלויות קריטיות</h2>
+      <div class="grid reveal">
+        <div class="card">
+          <div class="stat">1</div>
+          <h3>חומרי גלם</h3>
+          <p>תנודות מחירי עיסת נייר + עלויות תובלה בינלאומית</p>
+        </div>
+        <div class="card">
+          <div class="stat">2</div>
+          <h3>אנרגיה</h3>
+          <p>חשמל, דלק, מים - 25-35% מעלויות הייצור</p>
+        </div>
+        <div class="card">
+          <div class="stat">3</div>
+          <h3>כוח אדם</h3>
+          <p>שכר, הכשרה, פנסיה - פער כישורים הולך וגדל</p>
+        </div>
+        <div class="card">
+          <div class="stat">4</div>
+          <h3>תובלה</h3>
+          <p>הובלה מקומית + יצוא - עלייה של 3.5% ב-2025</p>
+        </div>
+        <div class="card">
+          <div class="stat">5</div>
+          <h3>ניהול סיכונים</h3>
+          <p>ביטוח, נזקי לחות, איחורים בשרשרת אספקה</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: 2026 Trends -->
+    <div class="slide">
+      <h2 class="reveal">טרנדים 2026</h2>
+      <ul>
+        <li class="reveal">🤖 <span class="highlight">אוטומציה מודולרית</span> - רובוטיקה ניידת במחסנים</li>
+        <li class="reveal">📍 <span class="highlight">Visibility בזמן אמת</span> - מעקב מתקדם אחר משלוחים</li>
+        <li class="reveal">🧠 <span class="highlight">AI לניבוי</span> - חיזוי צרכים ומניעת השבתות</li>
+        <li class="reveal">🌱 <span class="highlight">קיימות</span> - לחץ להפחתת פליטות ופסולת</li>
+        <li class="reveal">🔗 <span class="highlight">שותפויות אסטרטגיות</span> - שיתופי פעולה עם ספקי לוגיסטיקה</li>
+      </ul>
+    </div>
+
+    <!-- Slide 7: Recommendations -->
+    <div class="slide">
+      <div class="emoji reveal">💡</div>
+      <h2 class="reveal">המלצות מרכזיות</h2>
+      <div class="grid reveal">
+        <div class="card">
+          <h3>השקעה בטכנולוגיה</h3>
+          <p>מערכות WMS, ניהול צי, אוטומציה במחסן</p>
+        </div>
+        <div class="card">
+          <h3>שותפויות לוגיסטיות</h3>
+          <p>הסכמים ארוכי טווח עם ספקים אמינים</p>
+        </div>
+        <div class="card">
+          <h3>הדרכה מתמשכת</h3>
+          <p>פיתוח כישורים דיגיטליים לעובדי מחסן</p>
+        </div>
+        <div class="card">
+          <h3>אופטימיזציה</h3>
+          <p>ניתוח נתונים לזיהוי חוסר יעילות</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Summary -->
+    <div class="slide">
+      <div class="emoji reveal">✅</div>
+      <h2 class="reveal">סיכום</h2>
+      <p class="reveal">2026 מציבה בפנינו אתגרים משמעותיים:</p>
+      <ul>
+        <li class="reveal">עליית עלויות תובלה ואנרגיה</li>
+        <li class="reveal">מחסור בכוח אדם מיומן</li>
+        <li class="reveal">לחץ על זמני אספקה</li>
+      </ul>
+      <p class="reveal" style="margin-top: 2rem;"><span class="highlight">הפתרון:</span> טכנולוגיה + שותפויות + אופטימיזציה</p>
+      <p class="reveal">יחד נבנה לוגיסטיקה חזקה ויעילה יותר 🚀</p>
+    </div>
+  </div>
+
+  <div class="nav-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+
+    function showSlide(index) {
+      if (index < 0) index = slides.length - 1;
+      if (index >= slides.length) index = 0;
+
+      slides.forEach(s => s.classList.remove('active'));
+      dots.forEach(d => d.classList.remove('active'));
+
+      slides[index].classList.add('active');
+      dots[index].classList.add('active');
+      currentSlide = index;
+    }
+
+    function nextSlide() {
+      showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      showSlide(currentSlide - 1);
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Click navigation (left/right screen)
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('dot')) return;
+      
+      const screenWidth = window.innerWidth;
+      const clickX = e.clientX;
+      
+      if (clickX < screenWidth / 2) {
+        prevSlide();
+      } else {
+        nextSlide();
+      }
+    });
+
+    // Dot navigation
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showSlide(index);
+      });
+    });
+
+    // Touch navigation
+    let touchStartX = 0;
+    let touchStartY = 0;
+    
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    });
+    
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const touchDiffX = touchStartX - touchEndX;
+      const touchDiffY = touchStartY - touchEndY;
+      
+      if (Math.abs(touchDiffX) > Math.abs(touchDiffY)) {
+        if (Math.abs(touchDiffX) < 10) {
+          const screenWidth = window.innerWidth;
+          if (touchEndX < screenWidth / 2) {
+            prevSlide();
+          } else {
+            nextSlide();
+          }
+        } else if (touchDiffX > 50) {
+          nextSlide();
+        } else if (touchDiffX < -50) {
+          prevSlide();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
